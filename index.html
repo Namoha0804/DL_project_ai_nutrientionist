@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍛 Indian Food Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    body {
+      background: #fffaf2;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff8f0;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h1 {
+      color: #d35400;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #d35400;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #e67e22;
+    }
+    .result {
+      margin-top: 30px;
+      background: #fff3e0;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: left;
+    }
+    .health-score {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .health-bar {
+      height: 20px;
+      border-radius: 10px;
+      margin-top: 5px;
+    }
+    .health-good { background: #2ecc71; }
+    .health-medium { background: #f1c40f; }
+    .health-poor { background: #e74c3c; }
+    pre {
+      background: #f8f8f8;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🍛 Indian Food Classifier</h1>
+
+    <form action="/predict" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="from_web" value="true" />
+      <input type="file" name="image" accept="image/*" required />
+      <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction %}
+      <div class="result">
+        <h2>Prediction: {{ prediction }}</h2>
+        <p><strong>Confidence:</strong> {{ confidence }}%</p>
+
+        {% if health_score %}
+          <div class="health-score">
+            Health Score: {{ health_score }}/100
+            <div
+              class="health-bar
+                {% if health_score >= 70 %}health-good
+                {% elif health_score >= 40 %}health-medium
+                {% else %}health-poor{% endif %}"
+              style="width: {{ health_score }}%%;">
+            </div>
+          </div>
+        {% endif %}
+
+        <h3>Nutrition Info(per 100 gm):</h3>
+        {% if nutrition is mapping %}
+          <pre>
+Calories: {{ nutrition.calories }}
+Protein: {{ nutrition.protein }} g
+Fat: {{ nutrition.fat }} g
+Carbs: {{ nutrition.carbohydrates }} g
+Fiber: {{ nutrition.fiber }} g
+          </pre>
+        {% else %}
+          <pre>{{ nutrition }}</pre>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
